@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background-color: #060C18;
+    color: #E8EDF2;
+    font-family: "Fira Code", "JetBrains Mono", monospace;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "liga" 1, "calt" 1;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #202835;
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2a3848;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "Fira Code", "JetBrains Mono", monospace;
+    font-feature-settings: "liga" 1, "calt" 1;
+  }
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animated-gradient-bg {
+  background: linear-gradient(-45deg, #060C18, #0B121E, #07101A, #091520);
+  background-size: 400% 400%;
+  animation: gradient-shift 12s ease infinite;
+}
+
+.dot-grid-bg {
+  background-image: radial-gradient(circle, rgba(59, 214, 172, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #3BD6AC 0%, #22D3C5 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.glass-card {
+  background: #0B121E;
+  border: 1px solid #202835;
+}
+
+.glass-card:hover {
+  border-color: #2a3545;
+}
+
+.glow-border-purple {
+  box-shadow: 0 0 0 1px rgba(59, 214, 172, 0.3), 0 0 20px rgba(59, 214, 172, 0.08);
+}
+
+.glow-border-teal {
+  box-shadow: 0 0 0 1px rgba(59, 214, 172, 0.35), 0 0 20px rgba(59, 214, 172, 0.1);
+}
+
+.glow-border-green {
+  box-shadow: 0 0 0 1px rgba(59, 214, 172, 0.3), 0 0 16px rgba(59, 214, 172, 0.08);
+}
+
+.glow-border-indigo {
+  box-shadow: 0 0 0 1px rgba(59, 214, 172, 0.3), 0 0 20px rgba(59, 214, 172, 0.08);
+}
+
+.glow-border-cyan {
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.3), 0 0 20px rgba(34, 211, 238, 0.08);
+}
+
+.virtuals-panel {
+  background: #0B121E;
+  border: 1px solid #202835;
+}
+
+.message-fade-in {
+  animation: fade-in-up 0.25s ease forwards;
+}
+
+.typing-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3BD6AC;
+  animation: pulse-glow 1.2s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Range input thumb */
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #167D6F;
+  border: 2px solid #0B121E;
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #167D6F;
+  border: 2px solid #0B121E;
+  cursor: pointer;
+}
+
+/* Select dark bg */
+select {
+  background-color: #0B121E;
+  color-scheme: dark;
+}
+
+/* Placeholder color for API key input */
+.key-input::placeholder {
+  color: #2a3848;
+  font-family: "Fira Code", monospace;
+}
