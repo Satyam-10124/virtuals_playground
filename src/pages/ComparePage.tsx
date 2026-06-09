@@ -24,6 +24,7 @@ export function ComparePage({ apiKey, models }: ComparePageProps) {
   const [modelB, setModelB] = useState(models[1]?.id ?? "");
   const [maxTokens, setMaxTokens] = useState(512);
   const [temperature] = useState(0.7);
+  const [mobileTab, setMobileTab] = useState<"A" | "B">("A");
 
   const [loadingA, setLoadingA] = useState(false);
   const [loadingB, setLoadingB] = useState(false);
@@ -85,7 +86,7 @@ export function ComparePage({ apiKey, models }: ComparePageProps) {
           Send the same prompt to two models and see responses side by side.
         </p>
 
-        <div className="grid grid-cols-2 gap-4 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <ModelSelector
             label="Model A"
             value={modelA}
@@ -102,93 +103,137 @@ export function ComparePage({ apiKey, models }: ComparePageProps) {
           />
         </div>
 
-        <div className="flex gap-3 mb-3">
-          <input
-            type="text"
-            value={systemPrompt}
-            onChange={(e) => setSystemPrompt(e.target.value)}
-            placeholder="System prompt (optional)"
-            className="flex-1 bg-[#0B121E] border border-[#202835] rounded-lg px-3 py-2 text-xs text-slate-300 placeholder-slate-600 outline-none focus:border-[#167D6F]/60 transition-all"
-          />
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-3">
+          <div className="flex gap-3">
             <input
-              type="number"
-              value={maxTokens}
-              onChange={(e) => setMaxTokens(parseInt(e.target.value) || 512)}
-              min={64}
-              max={2048}
-              className="w-20 bg-[#0B121E] border border-[#202835] rounded-lg px-2 py-2 text-xs text-white font-mono outline-none focus:border-[#167D6F]/60 transition-all text-center"
-              title="Max tokens"
+              type="text"
+              value={systemPrompt}
+              onChange={(e) => setSystemPrompt(e.target.value)}
+              placeholder="System prompt (optional)"
+              className="flex-1 bg-[#0B121E] border border-[#202835] rounded-lg px-3 py-2 text-xs text-slate-300 placeholder-slate-600 outline-none focus:border-[#167D6F]/60 transition-all"
             />
-            <span className="text-xs text-slate-600 shrink-0">max tok</span>
+            <div className="flex items-center gap-2 shrink-0">
+              <input
+                type="number"
+                value={maxTokens}
+                onChange={(e) => setMaxTokens(parseInt(e.target.value) || 512)}
+                min={64}
+                max={2048}
+                className="w-20 bg-[#0B121E] border border-[#202835] rounded-lg px-2 py-2 text-xs text-white font-mono outline-none focus:border-[#167D6F]/60 transition-all text-center"
+                title="Max tokens"
+              />
+              <span className="text-xs text-slate-600 shrink-0 hidden sm:inline">max tok</span>
+            </div>
           </div>
-        </div>
-
-        <div className="flex gap-3">
-          <textarea
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-                e.preventDefault();
-                runCompare();
-              }
-            }}
-            rows={2}
-            placeholder="Enter your prompt… (⌘↵ to compare)"
-            className="flex-1 bg-[#0B121E] border border-[#202835] rounded-lg px-4 py-2.5 text-sm text-white placeholder-slate-600 outline-none resize-none focus:border-[#167D6F]/60 transition-all"
-          />
-          <button
-            onClick={runCompare}
-            disabled={loadingA || loadingB || !prompt.trim() || !modelA || !modelB}
-            className={cn(
-              "flex items-center gap-2 px-5 rounded-lg text-sm font-semibold text-white transition-all self-start py-2.5",
-              "disabled:opacity-40 disabled:cursor-not-allowed",
-              loadingA || loadingB
-                ? "bg-[#0D4A40]"
-                : "bg-[#167D6F] hover:bg-[#1C9383]"
-            )}
-          >
-            <Send className="w-3.5 h-3.5" />
-            Compare
-          </button>
+          <div className="flex gap-3">
+            <textarea
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                  e.preventDefault();
+                  runCompare();
+                }
+              }}
+              rows={2}
+              placeholder="Enter your prompt… (⌘↵ to compare)"
+              className="flex-1 bg-[#0B121E] border border-[#202835] rounded-lg px-4 py-2.5 text-sm text-white placeholder-slate-600 outline-none resize-none focus:border-[#167D6F]/60 transition-all"
+            />
+            <button
+              onClick={runCompare}
+              disabled={loadingA || loadingB || !prompt.trim() || !modelA || !modelB}
+              className={cn(
+                "flex items-center gap-2 px-4 rounded-lg text-sm font-semibold text-white transition-all self-start py-2.5 shrink-0",
+                "disabled:opacity-40 disabled:cursor-not-allowed",
+                loadingA || loadingB ? "bg-[#0D4A40]" : "bg-[#167D6F] hover:bg-[#1C9383]"
+              )}
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Compare</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto">
+      <div className="flex-1 overflow-auto flex flex-col">
         {!hasResults && !loadingA && !loadingB ? (
           <div className="flex flex-col items-center justify-center h-full gap-3" style={{ color: "#454d6a" }}>
             {models.length === 0 ? (
               <>
                 <span style={{ fontSize: "32px", lineHeight: 1, opacity: 0.25, color: "#3BD6AC" }}>◈</span>
-                <p className="text-sm">Paste your API key in the header to load models</p>
+                <p className="text-sm text-center px-6">Paste your API key in the header to load models</p>
               </>
             ) : (
               <>
                 <GitCompare className="w-8 h-8 opacity-30" />
-                <p className="text-sm">Select two models and enter a prompt to compare</p>
+                <p className="text-sm text-center px-6">Select two models and enter a prompt to compare</p>
               </>
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-2 h-full divide-x divide-[#1C2533]">
-            <ResponsePanel
-              modelId={modelA}
-              modelName={models.find((m) => m.id === modelA)?.name ?? modelA}
-              loading={loadingA}
-              result={resultA}
-              error={errorA}
-              accentColor="#3BD6AC"
-            />
-            <ResponsePanel
-              modelId={modelB}
-              modelName={models.find((m) => m.id === modelB)?.name ?? modelB}
-              loading={loadingB}
-              result={resultB}
-              error={errorB}
-              accentColor="#22D3C5"
-            />
-          </div>
+          <>
+            {/* Mobile: tab switcher */}
+            <div className="md:hidden flex border-b border-[#1C2533] shrink-0">
+              {(["A", "B"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setMobileTab(tab)}
+                  className="flex-1 py-2.5 text-xs font-semibold transition-all"
+                  style={mobileTab === tab
+                    ? { color: tab === "A" ? "#3BD6AC" : "#22D3C5", borderBottom: `2px solid ${tab === "A" ? "#3BD6AC" : "#22D3C5"}` }
+                    : { color: "#4D6070" }
+                  }
+                >
+                  {tab === "A"
+                    ? (models.find((m) => m.id === modelA)?.name ?? "Model A")
+                    : (models.find((m) => m.id === modelB)?.name ?? "Model B")}
+                </button>
+              ))}
+            </div>
+
+            {/* Mobile: single panel */}
+            <div className="md:hidden flex-1 overflow-auto">
+              {mobileTab === "A" ? (
+                <ResponsePanel
+                  modelId={modelA}
+                  modelName={models.find((m) => m.id === modelA)?.name ?? modelA}
+                  loading={loadingA}
+                  result={resultA}
+                  error={errorA}
+                  accentColor="#3BD6AC"
+                />
+              ) : (
+                <ResponsePanel
+                  modelId={modelB}
+                  modelName={models.find((m) => m.id === modelB)?.name ?? modelB}
+                  loading={loadingB}
+                  result={resultB}
+                  error={errorB}
+                  accentColor="#22D3C5"
+                />
+              )}
+            </div>
+
+            {/* Desktop: side-by-side */}
+            <div className="hidden md:grid grid-cols-2 flex-1 divide-x divide-[#1C2533]">
+              <ResponsePanel
+                modelId={modelA}
+                modelName={models.find((m) => m.id === modelA)?.name ?? modelA}
+                loading={loadingA}
+                result={resultA}
+                error={errorA}
+                accentColor="#3BD6AC"
+              />
+              <ResponsePanel
+                modelId={modelB}
+                modelName={models.find((m) => m.id === modelB)?.name ?? modelB}
+                loading={loadingB}
+                result={resultB}
+                error={errorB}
+                accentColor="#22D3C5"
+              />
+            </div>
+          </>
         )}
       </div>
     </div>

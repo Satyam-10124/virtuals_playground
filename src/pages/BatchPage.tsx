@@ -103,40 +103,42 @@ export function BatchPage({ apiKey, models }: BatchPageProps) {
           Run a single prompt against all {models.length} models and compare results.
         </p>
 
-        <div className="flex gap-3">
+        <div className="flex flex-col gap-3">
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             rows={2}
             disabled={running}
             placeholder="Enter your test prompt…"
-            className="flex-1 bg-[#0B121E] border border-[#202835] rounded-lg px-4 py-2.5 text-sm text-white placeholder-slate-600 outline-none resize-none focus:border-[#167D6F]/60 transition-all disabled:opacity-50"
+            className="w-full bg-[#0B121E] border border-[#202835] rounded-lg px-4 py-2.5 text-sm text-white placeholder-slate-600 outline-none resize-none focus:border-[#167D6F]/60 transition-all disabled:opacity-50"
           />
-          <div className="flex flex-col gap-2">
-            <input
-              type="number"
-              value={maxTokens}
-              onChange={(e) => setMaxTokens(parseInt(e.target.value) || 128)}
-              min={32}
-              max={512}
-              disabled={running}
-              className="w-20 bg-[#0B121E] border border-[#202835] rounded-lg px-2 py-1.5 text-xs text-white font-mono outline-none focus:border-[#167D6F]/60 transition-all text-center disabled:opacity-50"
-              title="Max tokens per request"
-            />
-            <span className="text-xs text-slate-600 text-center">max tok</span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                value={maxTokens}
+                onChange={(e) => setMaxTokens(parseInt(e.target.value) || 128)}
+                min={32}
+                max={512}
+                disabled={running}
+                className="w-20 bg-[#0B121E] border border-[#202835] rounded-lg px-2 py-2 text-xs text-white font-mono outline-none focus:border-[#167D6F]/60 transition-all text-center disabled:opacity-50"
+                title="Max tokens per request"
+              />
+              <span className="text-xs text-slate-600">max tokens</span>
+            </div>
+            <button
+              onClick={runBatch}
+              disabled={running || models.length === 0 || !prompt.trim()}
+              className={cn(
+                "flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white transition-all ml-auto",
+                "disabled:opacity-40 disabled:cursor-not-allowed",
+                running ? "bg-[#0D4A40]" : "bg-[#167D6F] hover:bg-[#1C9383]"
+              )}
+            >
+              <Play className={cn("w-3.5 h-3.5", running && "animate-pulse")} />
+              {running ? `${doneCount}/${models.length}` : "Run All"}
+            </button>
           </div>
-          <button
-            onClick={runBatch}
-            disabled={running || models.length === 0 || !prompt.trim()}
-            className={cn(
-              "flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white transition-all self-start",
-              "disabled:opacity-40 disabled:cursor-not-allowed",
-              running ? "bg-[#0D4A40]" : "bg-[#167D6F] hover:bg-[#1C9383]"
-            )}
-          >
-            <Play className={cn("w-3.5 h-3.5", running && "animate-pulse")} />
-            {running ? `Testing… ${doneCount}/${models.length}` : "Run All"}
-          </button>
         </div>
 
         {results.length > 0 && !running && (
@@ -167,101 +169,121 @@ export function BatchPage({ apiKey, models }: BatchPageProps) {
             {models.length === 0 ? (
               <>
                 <span style={{ fontSize: "32px", lineHeight: 1, opacity: 0.25, color: "#3BD6AC" }}>◈</span>
-                <p className="text-sm">Paste your API key in the header to load models</p>
+                <p className="text-sm text-center px-6">Paste your API key in the header to load models</p>
               </>
             ) : (
               <>
                 <Play className="w-8 h-8 opacity-30" />
-                <p className="text-sm">Click &ldquo;Run All&rdquo; to batch test all {models.length} models</p>
+                <p className="text-sm text-center px-6">Tap &ldquo;Run All&rdquo; to test all {models.length} models</p>
               </>
             )}
           </div>
         ) : (
-          <table className="w-full text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-[#1C2533]">
-                <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider w-64">
-                  Model
-                </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider w-24">
-                  Status
-                </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider w-24">
-                  Latency
-                </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider w-20">
-                  Tokens
-                </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Response
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {results.map((result) => (
-                <>
-                  <tr
-                    key={result.modelId}
-                    className={cn(
-                      "border-b border-[#1C2533] transition-colors cursor-pointer",
-                      expandedRow === result.modelId ? "bg-[rgba(59,214,172,0.04)]" : "hover:bg-white/[0.02]"
-                    )}
-                    onClick={() =>
-                      setExpandedRow((prev) => (prev === result.modelId ? null : result.modelId))
-                    }
-                  >
-                    <td className="px-6 py-3">
-                      <p className="font-medium text-slate-200 text-xs">{result.modelName}</p>
-                      <p className="text-xs font-mono text-slate-600 mt-0.5 truncate max-w-[200px]">
-                        {result.modelId}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={result.status} />
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs text-cyan-400">
-                      {result.latencyMs !== undefined ? formatLatency(result.latencyMs) : "—"}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-500">
-                      {result.totalTokens ?? "—"}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-slate-400 truncate max-w-[300px]">
-                          {result.status === "pass" && result.response
-                            ? truncate(result.response, 80)
-                            : result.status === "fail" && result.error
-                            ? truncate(result.error, 80)
-                            : result.status === "running"
-                            ? "Testing…"
-                            : "—"}
-                        </span>
-                        {(result.status === "pass" || result.status === "fail") && (
-                          <span className="ml-auto text-slate-600 shrink-0">
-                            {expandedRow === result.modelId ? (
-                              <ChevronUp className="w-3 h-3" />
-                            ) : (
-                              <ChevronDown className="w-3 h-3" />
-                            )}
+          <>
+            {/* Desktop table */}
+            <table className="hidden md:table w-full text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-[#1C2533]">
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider w-64">Model</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider w-24">Status</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider w-24">Latency</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider w-20">Tokens</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Response</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.map((result) => (
+                  <>
+                    <tr
+                      key={result.modelId}
+                      className={cn(
+                        "border-b border-[#1C2533] transition-colors cursor-pointer",
+                        expandedRow === result.modelId ? "bg-[rgba(59,214,172,0.04)]" : "hover:bg-white/[0.02]"
+                      )}
+                      onClick={() => setExpandedRow((prev) => (prev === result.modelId ? null : result.modelId))}
+                    >
+                      <td className="px-6 py-3">
+                        <p className="font-medium text-slate-200 text-xs">{result.modelName}</p>
+                        <p className="text-xs font-mono text-slate-600 mt-0.5 truncate max-w-[200px]">{result.modelId}</p>
+                      </td>
+                      <td className="px-4 py-3"><StatusBadge status={result.status} /></td>
+                      <td className="px-4 py-3 font-mono text-xs text-cyan-400">
+                        {result.latencyMs !== undefined ? formatLatency(result.latencyMs) : "—"}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-slate-500">{result.totalTokens ?? "—"}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-slate-400 truncate max-w-[300px]">
+                            {result.status === "pass" && result.response ? truncate(result.response, 80)
+                              : result.status === "fail" && result.error ? truncate(result.error, 80)
+                              : result.status === "running" ? "Testing…" : "—"}
                           </span>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-
-                  {expandedRow === result.modelId && (
-                    <tr key={`${result.modelId}-expanded`} className="bg-[#07090e]">
-                      <td colSpan={5} className="px-6 py-4">
-                        <pre className="text-xs text-slate-300 font-mono whitespace-pre-wrap leading-relaxed max-h-48 overflow-auto">
-                          {result.status === "pass" ? result.response : result.error}
-                        </pre>
+                          {(result.status === "pass" || result.status === "fail") && (
+                            <span className="ml-auto text-slate-600 shrink-0">
+                              {expandedRow === result.modelId ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
+                    {expandedRow === result.modelId && (
+                      <tr key={`${result.modelId}-expanded`} className="bg-[#060C18]">
+                        <td colSpan={5} className="px-6 py-4">
+                          <pre className="text-xs text-slate-300 font-mono whitespace-pre-wrap leading-relaxed max-h-48 overflow-auto">
+                            {result.status === "pass" ? result.response : result.error}
+                          </pre>
+                        </td>
+                      </tr>
+                    )}
+                  </>
+                ))}
+              </tbody>
+            </table>
+
+            {/* Mobile cards */}
+            <div className="md:hidden flex flex-col divide-y divide-[#1C2533]">
+              {results.map((result) => (
+                <div key={result.modelId}>
+                  <button
+                    className={cn(
+                      "w-full text-left px-4 py-4 transition-colors",
+                      expandedRow === result.modelId ? "bg-[rgba(59,214,172,0.04)]" : ""
+                    )}
+                    onClick={() => setExpandedRow((prev) => (prev === result.modelId ? null : result.modelId))}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-slate-200 truncate">{result.modelName}</p>
+                        <p className="text-xs font-mono text-slate-600 mt-0.5 truncate">{result.modelId}</p>
+                      </div>
+                      <div className="shrink-0 flex items-center gap-2">
+                        <StatusBadge status={result.status} />
+                        {(result.status === "pass" || result.status === "fail") && (
+                          expandedRow === result.modelId ? <ChevronUp className="w-3.5 h-3.5 text-slate-600" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-600" />
+                        )}
+                      </div>
+                    </div>
+                    {result.latencyMs !== undefined && (
+                      <div className="flex items-center gap-4 mt-2">
+                        <span className="text-xs font-mono text-cyan-400">{formatLatency(result.latencyMs)}</span>
+                        {result.totalTokens && <span className="text-xs font-mono text-slate-500">{result.totalTokens} tok</span>}
+                      </div>
+                    )}
+                    {result.status === "pass" && result.response && expandedRow !== result.modelId && (
+                      <p className="text-xs text-slate-500 mt-1.5 truncate">{truncate(result.response, 60)}</p>
+                    )}
+                  </button>
+                  {expandedRow === result.modelId && (
+                    <div className="px-4 pb-4" style={{ backgroundColor: "#060C18" }}>
+                      <pre className="text-xs text-slate-300 font-mono whitespace-pre-wrap leading-relaxed max-h-40 overflow-auto p-3 rounded-lg" style={{ backgroundColor: "#0B121E", border: "1px solid #202835" }}>
+                        {result.status === "pass" ? result.response : result.error}
+                      </pre>
+                    </div>
                   )}
-                </>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </>
         )}
       </div>
     </div>
